@@ -135,7 +135,7 @@
     video._stopped = false;
     video.muted = true;                        // Film läuft grundsätzlich ohne Ton
     const p = video.play();
-    if (p && p.catch) p.catch(() => { startBtn.hidden = false; });
+    if (p && p.catch) p.catch(e => { if (!revealed && e.name === 'NotAllowedError') startBtn.hidden = false; });   // nur bei blockiertem Autoplay
   }
 
   // Länge einer Szene in Sekunden (0, solange die Metadaten fehlen)
@@ -181,6 +181,7 @@
   }
 
   ALL_SCENES.forEach(sc => {
+    sc.el.addEventListener('playing', () => sc.el.classList.add('is-running'));   // CSS: Slogan-Ausblendung
     const isCurrent = () => !revealed && seq[index] === sc;
     sc.el.addEventListener('timeupdate', () => { if (isCurrent()) checkScene(); });
     sc.el.addEventListener('ended', () => { if (isCurrent()) nextScene(); });
@@ -203,7 +204,7 @@
 
   /* ---------- Wiedergabe (alle Videos ohne Ton) ---------- */
   // Absichtliches Anhalten markieren (zur Unterscheidung von Browser-Pausen)
-  function stop(video) { video._stopped = true; video.pause(); }
+  function stop(video) { video._stopped = true; video.pause(); video.classList.remove('is-running'); }
 
   function playHero() {
     heroVideo.currentTime = 0;
@@ -216,6 +217,7 @@
   function reveal() {
     if (revealed) return;
     revealed = true;
+    startBtn.hidden = true;
     // Film löst sich in Pixel auf, während er weich ausblendet
     glitch({ duration: 1800, peak: 40, hold: true });
     stage.classList.add('revealed');
