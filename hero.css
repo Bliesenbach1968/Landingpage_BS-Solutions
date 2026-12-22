@@ -217,33 +217,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helv
 .legal-links a { color: rgba(255,255,255,.9); text-decoration: none; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
 .legal-links a:hover, .legal-links a:focus-visible { text-decoration: underline; }
 
-/* ---------- Claim & Verlauf (nur im Hochformat sichtbar) ---------- */
-.claim {                      /* Querformat: Text steckt im Video → nur für Screenreader/Suchmaschinen */
-  position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
-}
-.mobile-shade { display: none; }
-
 /* ---------- Mobil: Hochformat ---------- */
 @media (max-aspect-ratio: 1/1) {
   .hero-image { object-position: 18% center; }
-
-  /* Verlauf ab ca. 60 % Höhe – der eingebrannte Schriftzug liegt bei 80–87 % und verschwindet darunter */
-  .mobile-shade {
-    display: block; position: absolute; inset: 0; z-index: 4; pointer-events: none;
-    background: linear-gradient(to bottom, transparent 55%, rgba(4,14,28,.8) 66%, rgb(4,14,28) 76%);
-    opacity: 0; transition: opacity .6s ease;
-  }
-  .stage.revealed .mobile-shade { opacity: 1; transition: opacity 1.6s ease .4s; }
-
-  .claim {
-    position: absolute; left: 20px; right: 20px; top: auto; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal;
-    bottom: calc(126px + env(safe-area-inset-bottom)); z-index: 6;
-    font-size: clamp(1.7rem, 8.4vw, 2.6rem); font-weight: 700; line-height: 1.08; letter-spacing: -.01em;
-    text-align: center; color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,.55);
-    opacity: 0; transform: translateY(14px); transition: opacity .4s ease, transform .4s ease;
-  }
-  .claim span { display: block; color: #7cc4f5; }
-  .stage.revealed .claim { opacity: 1; transform: none; transition: opacity 1.2s ease 1.4s, transform 1.4s cubic-bezier(.22,1,.36,1) 1.4s; }
 
   /* Logos weiter oben, mittig unter dem Firmenlogo im Video */
   .logo-bar {
@@ -266,28 +242,75 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helv
 }
 
 /* ---------- Mobil: Querformat (niedrige Höhe) ---------- */
-/* Breite Bildschirme schneiden das Video oben/unten ab – der Video-Schriftzug läge dann auf der Fußleiste.
-   Deshalb auch hier: Verlauf unten + Claim als Text. */
 @media (min-aspect-ratio: 1/1) and (max-height: 500px) {
-  .mobile-shade {
-    display: block; position: absolute; inset: 0; z-index: 4; pointer-events: none;
-    background: linear-gradient(to bottom, transparent 48%, rgba(4,14,28,.8) 62%, rgb(4,14,28) 74%);
-    opacity: 0; transition: opacity .6s ease;
-  }
-  .stage.revealed .mobile-shade { opacity: 1; transition: opacity 1.6s ease .4s; }
-  .claim {
-    position: absolute; left: 16px; right: 16px; top: auto; width: auto; height: auto; margin: 0; overflow: visible; clip: auto;
-    bottom: 88px; z-index: 6;
-    font-size: clamp(1.2rem, 6vh, 1.6rem); font-weight: 700; line-height: 1.1; color: #fff;
-    text-shadow: 0 2px 14px rgba(0,0,0,.55);
-    opacity: 0; transition: opacity .4s ease;
-  }
-  .claim span { color: #7cc4f5; }
-  .stage.revealed .claim { opacity: 1; transition: opacity 1.2s ease 1.4s; }
-
   .logo-bar { --logo-h: 15vh; top: 5vh; bottom: auto; left: auto; right: 14px; transform: none; gap: 16px; }  /* rechts neben dem BS-Solutions-Logo im Video */
   .film-controls { right: 14px; bottom: 44px; }
   .footer-bar { left: 14px; right: 14px; bottom: 10px; font-size: .7rem; }
   .ctrl { font-size: .8rem; padding: .45em .9em; }
   .end-ui { left: 14px; transform: none; bottom: 44px; }
+}
+
+/* ---------- Slogan „Vom Rohbau zur Lösung“ (Anfang und Schlussbild) ---------- */
+/* Umriss wie eine Bauzeichnung, füllt sich etagenweise von unten; Maßlinie darunter */
+@font-face { font-family: "Slogan"; src: url("Public/fonts/barlow-condensed-700.ttf") format("truetype"); font-weight: 700; font-display: block; }
+.slogan {
+  position: absolute; left: clamp(20px, 5vw, 90px); bottom: clamp(84px, 13vh, 140px); margin: 0;
+  font: 700 min(8.4vw, 15vh)/.92 "Slogan", "Arial Narrow", sans-serif;
+  text-transform: uppercase; letter-spacing: .015em; white-space: nowrap;
+  pointer-events: none;
+}
+.slogan .line { position: relative; display: block; width: max-content; color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.9); }
+.slogan .line:first-child { font-size: .56em; margin-bottom: .1em; }
+.slogan .line::after {       /* Füllung; padding oben, damit die Ö-Punkte mitgefüllt werden */
+  content: attr(data-t); content: attr(data-t) / ""; position: absolute; left: 0; top: -.25em; padding-top: .25em; -webkit-text-stroke: 0;
+  background: linear-gradient(100deg, #fff 20%, #ffe3b8 60%, #ffc67a); -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)) drop-shadow(0 8px 18px rgba(0,0,0,.45));
+}
+.slogan .line + .line::after { background-image: linear-gradient(100deg, #fff, #a9dbff 45%, #4db0ee); }
+.slogan .mass {
+  display: block; height: 11px; margin-top: 16px; transform-origin: left;
+  border: solid rgba(255,255,255,.85); border-width: 0 2px;
+  background: linear-gradient(rgba(255,255,255,.85), rgba(255,255,255,.85)) center/100% 1.5px no-repeat;
+}
+@keyframes etagen { from { clip-path: inset(100% -10% -10% -10%); } to { clip-path: inset(-10%); } }
+@keyframes mass { from { transform: scaleX(0); } to { transform: none; } }
+
+/* Anfang: zur Rohbau-Szene (clipA, 4 s sichtbar) – Umriss ab dem ersten Bild */
+.slogan--film { z-index: 1; visibility: hidden; }
+.slogan--film::before {      /* Abdunklung der Straße hinter der Schrift */
+  content: ""; position: absolute; inset: -60% -25% -80% -40%; z-index: -1;
+  background: radial-gradient(ellipse at 42% 55%, rgba(6,16,30,.78), rgba(6,16,30,.45) 45%, transparent 70%);
+}
+#clipA.is-active ~ .slogan--film { visibility: visible; animation: sloganFilm 4s linear both; }
+#clipA.is-active ~ .slogan--film .line::after { animation: etagen .9s steps(6) .25s both; }
+#clipA.is-active ~ .slogan--film .line + .line::after { animation-delay: .5s; }
+#clipA.is-active ~ .slogan--film .mass { animation: mass 1.1s cubic-bezier(.22,1,.36,1) both; }
+@keyframes sloganFilm { 0%, 82% { opacity: 1; } 96%, 100% { opacity: 0; } }
+/* Bestandsprofi-Logo in derselben Szene: höher und etwas kleiner, damit beides Platz hat */
+.clip-title--bestandsprofi { top: 36%; width: clamp(260px, 38vw, 640px); }
+
+/* Schlussbild: bleibt bis zum Neustart des Films stehen */
+.slogan--end { z-index: 6; opacity: 0; transition: opacity .4s ease; }
+.stage.revealed .slogan--end { opacity: 1; transition: opacity .6s ease 1s; }
+.stage.revealed .slogan--end .line::after { animation: etagen .9s steps(6) 1.6s both; }
+.stage.revealed .slogan--end .line + .line::after { animation-delay: 1.85s; }
+.stage.revealed .slogan--end .mass { animation: mass 1.1s cubic-bezier(.22,1,.36,1) 1.1s both; }
+
+/* Verlauf: im Video ist bei 80–87 % Höhe (Sekunde 2–6) der alte Schriftzug eingebrannt → muss vorher deckend sein */
+.end-shade {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background: linear-gradient(to bottom, transparent 46%, rgba(4,14,28,.72) 64%, rgb(4,14,28) 78%);
+  opacity: 0; transition: opacity .6s ease;
+}
+.stage.revealed .end-shade { opacity: 1; transition: opacity 1.3s ease .4s; }
+
+@media (max-aspect-ratio: 1/1) {
+  .slogan { left: 5vw; bottom: calc(126px + env(safe-area-inset-bottom)); font-size: 10.9vw; }
+  .clip-title--bestandsprofi { top: 42%; width: 78vw; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+  .clip-title--bestandsprofi { top: 31%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage.revealed .slogan--end .line::after, .stage.revealed .slogan--end .mass { animation: none; }
 }
